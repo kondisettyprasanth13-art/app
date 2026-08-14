@@ -1,0 +1,1819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>TrustyWork - Local Employment Platform</title>
+    <!-- Tailwind CSS for modern responsive styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        trusty: {
+                            50: '#fdf8f6',
+                            100: '#fbeee6',
+                            500: '#FF6B35', // Warm terracotta primary
+                            600: '#e85520',
+                            700: '#c44215',
+                        },
+                        local: {
+                            50: '#f2f9f5',
+                            500: '#2b9348', // Friendly nature green for trust/success
+                            600: '#217739',
+                        },
+                        sunshine: {
+                            500: '#ffb703', // Warm yellow accent
+                            600: '#fb8500',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans Telugu', 'Noto Sans Tamil', 'Noto Sans Devanagari', 'Noto Sans Kannada', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome for friendly icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts supporting multi-lingual regional scripts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Kannada:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        @keyframes pulse-subtle {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.9; }
+        }
+        .animate-pulse-subtle {
+            animation: pulse-subtle 2.5s infinite ease-in-out;
+        }
+        /* Dynamic Font Scale Classes */
+        .text-scale-sm { font-size: 13px; }
+        .text-scale-md { font-size: 15px; }
+        .text-scale-lg { font-size: 17px; }
+        .text-scale-xl { font-size: 19px; }
+    </style>
+</head>
+<body class="bg-slate-100 font-sans text-slate-800 antialiased flex justify-center items-center min-h-screen p-0 sm:py-6">
+
+    <div id="appContainer" class="w-full sm:max-w-[430px] h-screen sm:h-[860px] bg-[#fdfaf7] sm:rounded-[40px] sm:shadow-2xl flex flex-col overflow-hidden relative border-0 sm:border-8 sm:border-slate-800 text-scale-md transition-all">
+        
+        <!-- SPLASH SCREEN OVERLAY -->
+        <div id="splashScreen" class="absolute inset-0 bg-trusty-500 z-[100] flex flex-col items-center justify-center text-white p-6 transition-opacity duration-700">
+            <div class="w-24 h-24 rounded-3xl bg-white/20 flex items-center justify-center text-5xl mb-6 shadow-xl animate-bounce">
+                <i class="fa-solid fa-hands-holding-child"></i>
+            </div>
+            <h1 class="text-4xl font-black tracking-tight mb-2">TrustyWork</h1>
+            <p class="text-sm font-medium text-trusty-100 text-center tracking-wide">"Find Work. Find Workers. Build Trust."</p>
+            <div class="mt-12 w-10 h-10 border-4 border-white/30 border-t-white rounded-full animate-spin"></div>
+        </div>
+
+        <!-- ONBOARDING FLOW OVERLAY -->
+        <div id="onboardingModal" class="absolute inset-0 bg-[#fdfaf7] z-[90] hidden flex flex-col justify-between p-6">
+            <div class="pt-6 space-y-6">
+                <!-- Step Progress Header -->
+                <div class="flex justify-between items-center">
+                    <span id="onboardStepBadge" class="text-xs font-bold bg-trusty-100 text-trusty-700 px-3 py-1 rounded-full">Step 1 of 3</span>
+                    <button onclick="skipOnboarding()" class="text-xs font-bold text-slate-400 hover:text-slate-600">Skip</button>
+                </div>
+
+                <!-- Onboarding Step Container -->
+                <div id="onboardingStepContent" class="space-y-6 pt-4">
+                    <!-- Step 1: Welcome & Language Selection -->
+                    <div class="space-y-4 animate-fade-in">
+                        <div class="w-16 h-16 rounded-2xl bg-trusty-500 text-white flex items-center justify-center text-2xl shadow-lg">
+                            <i class="fa-solid fa-earth-americas"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-2xl font-black text-slate-800">Welcome to TrustyWork</h2>
+                            <p class="text-sm text-slate-600 mt-1">Find trusted work and trusted workers near you without complicated resumes.</p>
+                        </div>
+                        
+                        <div class="space-y-2 pt-2">
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">Select Your Preferred Language / மொழி / ಭಾಷೆ</label>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <button onclick="setOnboardLang('ta', this)" class="onboard-lang-btn p-3 rounded-2xl border-2 border-slate-200 bg-white font-bold text-sm text-slate-800 flex items-center justify-between transition hover:border-trusty-500">
+                                    <span>தமிழ் (Tamil)</span> <i class="fa-solid fa-circle-check text-slate-300"></i>
+                                </button>
+                                <button onclick="setOnboardLang('te', this)" class="onboard-lang-btn p-3 rounded-2xl border-2 border-slate-200 bg-white font-bold text-sm text-slate-800 flex items-center justify-between transition hover:border-trusty-500">
+                                    <span>తెలుగు (Telugu)</span> <i class="fa-solid fa-circle-check text-slate-300"></i>
+                                </button>
+                                <button onclick="setOnboardLang('hi', this)" class="onboard-lang-btn p-3 rounded-2xl border-2 border-slate-200 bg-white font-bold text-sm text-slate-800 flex items-center justify-between transition hover:border-trusty-500">
+                                    <span>हिंदी (Hindi)</span> <i class="fa-solid fa-circle-check text-slate-300"></i>
+                                </button>
+                                <button onclick="setOnboardLang('kn', this)" class="onboard-lang-btn p-3 rounded-2xl border-2 border-slate-200 bg-white font-bold text-sm text-slate-800 flex items-center justify-between transition hover:border-trusty-500">
+                                    <span>ಕನ್ನಡ (Kannada)</span> <i class="fa-solid fa-circle-check text-slate-300"></i>
+                                </button>
+                                <button onclick="setOnboardLang('en', this)" class="onboard-lang-btn col-span-2 p-3 rounded-2xl border-2 border-trusty-500 bg-trusty-50 font-bold text-sm text-trusty-700 flex items-center justify-between transition">
+                                    <span>English</span> <i class="fa-solid fa-circle-check text-trusty-500"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Onboarding Footer Buttons -->
+            <div class="pb-4">
+                <button onclick="nextOnboardingStep()" id="onboardNextBtn" class="w-full bg-trusty-500 hover:bg-trusty-600 text-white font-extrabold py-4 rounded-2xl shadow-lg transition flex items-center justify-center gap-2 text-base">
+                    <span>Continue</span> <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- STATUS BAR -->
+        <div class="bg-trusty-500 text-white px-6 pt-3 pb-2 flex justify-between items-center text-xs font-semibold select-none z-30">
+            <span>9:41</span>
+            <div class="flex items-center space-x-2">
+                <i class="fa-solid fa-signal text-[10px]"></i>
+                <i class="fa-solid fa-wifi text-[10px]"></i>
+                <i class="fa-solid fa-battery-full text-sm"></i>
+            </div>
+        </div>
+
+        <!-- APP HEADER -->
+        <header id="appHeader" class="bg-trusty-500 text-white px-5 py-4 flex items-center justify-between shadow-md z-20">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center text-white font-bold text-lg shadow-inner">
+                    <i class="fa-solid fa-hands-holding-child"></i>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-xl tracking-tight flex items-center gap-1.5">
+                        TrustyWork <span id="headerBrandSub" class="text-xs bg-white/20 px-2 py-0.5 rounded-full font-medium">Local</span>
+                    </h1>
+                    <p class="text-xs text-trusty-100 flex items-center gap-1 cursor-pointer" onclick="switchTab('profile')">
+                        <i class="fa-solid fa-location-dot"></i> <span id="headerLocation">Hosur, Tamil Nadu</span> <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                    </p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-2">
+                <!-- Mode Toggle (Worker vs Employer) -->
+                <button onclick="toggleUserRole()" id="roleToggleBtn" class="bg-white/15 hover:bg-white/25 border border-white/30 text-white px-3 py-1.5 rounded-full text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
+                    <i class="fa-solid fa-user-gear"></i> <span id="roleToggleText">Worker Mode</span>
+                </button>
+                <button onclick="openHelpModal()" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition text-sm">
+                    <i class="fa-solid fa-circle-question"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- MAIN SCROLLABLE CONTENT AREA -->
+        <main id="mainContent" class="flex-1 overflow-y-auto no-scrollbar pb-24 relative bg-[#fdfaf7]">
+            <!-- Dynamic content injected via JavaScript -->
+        </main>
+
+        <!-- FLOATING VOICE ASSISTANT / AI HELPER BUTTON -->
+        <div class="absolute bottom-20 right-5 z-30">
+            <button onclick="openAIAssistant()" class="bg-gradient-to-r from-sunshine-500 to-trusty-500 text-white w-14 h-14 rounded-full shadow-lg flex items-center justify-center text-2xl hover:scale-105 active:scale-95 transition animate-pulse-subtle border-2 border-white">
+                <i class="fa-solid fa-microphone-lines"></i>
+            </button>
+            <span id="aiButtonLabel" class="absolute -top-7 -left-12 bg-slate-800 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow whitespace-nowrap">
+                🗣️ Talk to AI
+            </span>
+        </div>
+
+        <!-- BOTTOM NAVIGATION BAR -->
+        <nav class="absolute bottom-0 left-0 right-0 bg-white border-t border-slate-200 py-2 px-4 flex justify-around items-center z-20 shadow-lg">
+            <button onclick="switchTab('explore')" id="nav-explore" class="flex flex-col items-center text-trusty-500 transition">
+                <i class="fa-solid fa-compass text-lg"></i>
+                <span class="text-[11px] font-bold mt-0.5" id="navExploreLabel">Home</span>
+            </button>
+            <button onclick="switchTab('myjobs')" id="nav-myjobs" class="flex flex-col items-center text-slate-400 hover:text-trusty-500 transition">
+                <i id="navJobsIcon" class="fa-solid fa-briefcase text-lg"></i>
+                <span class="text-[11px] font-medium mt-0.5" id="navMyJobsLabel">Jobs</span>
+            </button>
+            <button onclick="switchTab('post')" id="nav-post" class="flex flex-col items-center text-slate-400 hover:text-trusty-500 transition">
+                <div class="w-10 h-10 bg-trusty-500 text-white rounded-full flex items-center justify-center shadow-md -mt-4 border-2 border-white">
+                    <i id="navPostIcon" class="fa-solid fa-plus text-lg"></i>
+                </div>
+                <span class="text-[11px] font-bold text-trusty-500 mt-0.5" id="navPostLabel">Create</span>
+            </button>
+            <button onclick="switchTab('chats')" id="nav-chats" class="flex flex-col items-center text-slate-400 hover:text-trusty-500 transition relative">
+                <i class="fa-solid fa-comments text-lg"></i>
+                <span class="absolute -top-1 right-2 bg-local-500 text-white text-[9px] w-4 h-4 rounded-full flex items-center justify-center font-bold">2</span>
+                <span class="text-[11px] font-medium mt-0.5" id="navChatsLabel">Messages</span>
+            </button>
+            <button onclick="switchTab('profile')" id="nav-profile" class="flex flex-col items-center text-slate-400 hover:text-trusty-500 transition">
+                <i id="navProfileIcon" class="fa-solid fa-user-shield text-lg"></i>
+                <span class="text-[11px] font-medium mt-0.5" id="navProfileLabel">Profile</span>
+            </button>
+        </nav>
+
+        <!-- MODALS & OVERLAYS -->
+        <!-- AI Voice/Text Assistant Modal with Prominent Mic & Multilingual Support -->
+        <div id="aiModal" class="absolute inset-0 bg-black/60 z-50 hidden flex flex-col justify-end backdrop-blur-sm transition-all">
+            <div class="bg-white rounded-t-[30px] p-6 max-h-[85%] flex flex-col shadow-2xl animate-slide-up">
+                <div class="flex justify-between items-center mb-4 border-b pb-3">
+                    <div class="flex items-center gap-2">
+                        <div class="w-10 h-10 rounded-full bg-gradient-to-r from-sunshine-500 to-trusty-500 text-white flex items-center justify-center font-bold text-lg shadow">
+                            <i class="fa-solid fa-microphone-lines"></i>
+                        </div>
+                        <div>
+                            <h3 id="aiModalTitle" class="font-extrabold text-slate-800 text-base">Trusty AI Voice Assistant</h3>
+                            <p id="aiModalSubtitle" class="text-xs text-slate-500">Supports: తెలుగు, தமிழ், हिन्दी, ಕನ್ನಡ, English</p>
+                        </div>
+                    </div>
+                    <button onclick="closeAIAssistant()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center hover:bg-slate-200">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <!-- Prominent Voice Search Visual Centerpiece -->
+                <div class="bg-gradient-to-br from-trusty-50 to-amber-50 border-2 border-trusty-500/30 rounded-2xl p-4 text-center space-y-3 mb-4">
+                    <p class="text-xs font-bold text-trusty-700">Tap below and speak naturally in your language:</p>
+                    <div class="flex justify-center">
+                        <button onclick="toggleVoiceRecording()" id="giantMicBtn" class="w-20 h-20 bg-trusty-500 hover:bg-trusty-600 text-white rounded-full flex items-center justify-center text-3xl shadow-xl transition transform hover:scale-105 active:scale-95 animate-pulse-subtle border-4 border-white">
+                            <i class="fa-solid fa-microphone"></i>
+                        </button>
+                    </div>
+                    <p id="voiceHintText" class="text-xs text-slate-600 italic">"Naaku Hosur lo bakery master job kavali" or "Find teaching jobs near me"</p>
+                </div>
+                
+                <div id="aiChatStream" class="flex-1 overflow-y-auto space-y-3 mb-3 pr-1 max-h-[180px]">
+                    <div class="bg-trusty-50 p-3.5 rounded-2xl rounded-tl-sm text-sm text-slate-700 border border-trusty-100">
+                        👋 Namaste! I am your Trusty Assistant. As a worker, you can discover and apply to all jobs completely free! Employers can boost or feature jobs.
+                    </div>
+                </div>
+
+                <div class="space-y-2">
+                    <div id="aiQuickPrompts" class="flex flex-wrap gap-1.5 mb-1">
+                        <button onclick="sendQuickPrompt('Naaku Hosur lo bakery job kavali')" class="text-xs bg-slate-100 hover:bg-trusty-100 hover:text-trusty-700 text-slate-700 px-3 py-1.5 rounded-full font-medium transition border">🥖 Bakery (తెలుగు)</button>
+                        <button onclick="sendQuickPrompt('ஓசூரில் ஆசிரியர் வேலை தேவை')" class="text-xs bg-slate-100 hover:bg-trusty-100 hover:text-trusty-700 text-slate-700 px-3 py-1.5 rounded-full font-medium transition border">📚 Teaching (தமிழ்)</button>
+                        <button onclick="sendQuickPrompt('होसुर में इलेक्ट्रीशियन का काम चाहिए')" class="text-xs bg-slate-100 hover:bg-trusty-100 hover:text-trusty-700 text-slate-700 px-3 py-1.5 rounded-full font-medium transition border">⚡ Electrician (हिंदी)</button>
+                    </div>
+                    <div class="flex items-center gap-2 bg-slate-100 p-2 rounded-2xl border">
+                        <input type="text" id="aiInput" placeholder="Type or tap giant mic above to speak..." class="flex-1 bg-transparent text-sm focus:outline-none px-2 text-slate-800">
+                        <button onclick="sendUserAIMessage()" class="w-10 h-10 rounded-full bg-slate-800 text-white flex items-center justify-center hover:bg-slate-900 transition shrink-0">
+                            <i class="fa-solid fa-paper-plane text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Help / Audio Guide Modal -->
+        <div id="helpModal" class="absolute inset-0 bg-black/60 z-50 hidden flex flex-col justify-center items-center p-5 backdrop-blur-sm">
+            <div class="bg-white rounded-3xl p-6 w-full max-w-sm shadow-2xl text-center space-y-4">
+                <div class="w-16 h-16 bg-trusty-100 text-trusty-500 rounded-full flex items-center justify-center text-3xl mx-auto shadow-inner">
+                    <i class="fa-solid fa-circle-question"></i>
+                </div>
+                <h3 id="helpModalTitle" class="font-extrabold text-xl text-slate-800">How TrustyWork Helps You</h3>
+                <p id="helpModalDesc" class="text-sm text-slate-600 leading-relaxed">
+                    Designed for simple local work without complicated forms or corporate resumes. 100% Free for workers!
+                </p>
+                <div class="bg-amber-50 border border-amber-200 p-3 rounded-2xl text-xs text-amber-800 text-left space-y-2">
+                    <div class="flex items-center gap-2 font-bold"><i class="fa-solid fa-volume-high text-amber-600"></i> <span id="helpAudioSupport">Audio Support Available</span></div>
+                    <p id="helpAudioDesc">Tap the orange speaker icon on any job card to listen to job details in Tamil, Hindi, Telugu, Kannada, or English instantly!</p>
+                </div>
+                <button onclick="closeHelpModal()" id="helpCloseBtn" class="w-full bg-trusty-500 hover:bg-trusty-600 text-white font-bold py-3 rounded-2xl shadow-md transition">
+                    Got it, Let's Go!
+                </button>
+            </div>
+        </div>
+
+        <!-- Job Detail / Apply / Monetization Modal -->
+        <div id="jobDetailModal" class="absolute inset-0 bg-black/60 z-50 hidden flex flex-col justify-end backdrop-blur-sm transition-all">
+            <div id="jobDetailContent" class="bg-white rounded-t-[30px] p-6 max-h-[85%] overflow-y-auto space-y-4 shadow-2xl">
+                <!-- Dynamically populated details -->
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        let currentRole = 'worker'; // 'worker' or 'employer'
+        let currentTab = 'explore';
+        let currentLang = 'en'; // 'en', 'ta', 'te', 'hi', 'kn'
+        let currentFontSize = 'md'; // 'sm', 'md', 'lg', 'xl'
+        let userLocation = 'Hosur, Tamil Nadu';
+        let onboardingStep = 1;
+
+        // Portfolio & Employer state data
+        let workerPortfolioItems = [
+            {
+                id: 1,
+                title: 'Electrical Panel Rewiring',
+                category: 'Electrical',
+                description: 'Replaced old burnt-out fuse box with a modern MCB distribution board.',
+                type: 'Before/After',
+                date: 'Aug 2026'
+            },
+            {
+                id: 2,
+                title: 'Interior Wall Painting Work',
+                category: 'Painting',
+                description: 'Completed premium royal emulsion finish for a 3BHK villa.',
+                type: 'Before/After',
+                date: 'Jul 2026'
+            }
+        ];
+
+        // Multi-lingual dictionary
+        const translations = {
+            en: {
+                workerMode: "Worker Mode",
+                employerMode: "Employer Mode",
+                explore: "Home",
+                myWork: "My Work",
+                myPosts: "My Posts",
+                postJob: "Post Job",
+                quickApply: "Quick Apply",
+                chats: "Messages",
+                profile: "Profile",
+                welcomeTitle: "🙏 Welcome back, Ramesh!",
+                welcomeSub: "Ready for work today?",
+                jobsAvailable: "18 local daily wage, teaching & shop jobs available near Hosur.",
+                speakJobs: "Speak to find jobs",
+                trustScore: "Trust Score: 98%",
+                searchPlaceholder: "Search math teacher, delivery, electrician, cook...",
+                searchBtn: "Search",
+                allJobs: "🔥 All Jobs",
+                nearbyJobs: "Jobs Within 3 km of You",
+                viewMap: "View Map",
+                urgentNeeded: "Urgent Needed",
+                tapToListen: "Tap to Listen",
+                applyBtn: "Apply Now",
+                readyWorkers: "Ready Workers Near Your Business",
+                filterSkill: "Filter Skill",
+                call: "Call",
+                postRequirement: "Post a Job Requirement",
+                autoFill: "Auto Fill",
+                whatWorker: "What kind of worker do you need?",
+                jobTitleDesc: "Job Title / Brief Description",
+                dailyPay: "Salary / Pay (₹)",
+                timingHours: "Timing / Work Type",
+                locationArea: "Location / Area Name",
+                voiceEnabled: "Voice Posting Enabled",
+                voiceDesc: "You can also speak your requirement by tapping the AI Assistant button below anytime!",
+                publishBtn: "Publish Job Instantly",
+                aiHelperTitle: "Trusty AI Helper",
+                aiHelperSub: "Speak or type in your language",
+                aiGreeting: "👋 Namaste! I am your Trusty Assistant. Workers discover & apply 100% free!",
+                howTrustyWorks: "How TrustyWork Helps You",
+                howTrustyDesc: "Designed for simple local work without complicated forms or corporate resumes.",
+                audioSupport: "Audio Support Available",
+                audioSupportDesc: "Tap the orange speaker icon on any job card to listen to job details in your regional language instantly!",
+                gotIt: "Got it, Let's Go!",
+                settingsLang: "App Language / மொழி",
+                settingsRadius: "Saved Work Area Radius (3 km)",
+                settingsHelp: "Help & Audio Guide",
+                settingsFontSize: "Font Size / எழுத்து வடிவம்"
+            },
+            ta: {
+                workerMode: "வேலையாள் முறை",
+                employerMode: "முதலாளி முறை",
+                explore: "முகப்பு",
+                myWork: "என் வேலைகள்",
+                myPosts: "என் பதிவுகள்",
+                postJob: "வேலை பதிவிடுக",
+                quickApply: "உடனடி விண்ணப்பம்",
+                chats: "செய்திகள்",
+                profile: "சுயவிவரம்",
+                welcomeTitle: "🙏 வணக்கம் ரமேஷ்!",
+                welcomeSub: "இன்று வேலைக்கு தயாரா?",
+                jobsAvailable: "ஓசூர் அருகில் 18 உள்ளூர் வேலைகள் உள்ளன.",
+                speakJobs: "பேசி வேலை தேடவும்",
+                trustScore: "நம்பகத்தன்மை: 98%",
+                searchPlaceholder: "ஆசிரியர், டெலிவரி, எலக்ட்ரிக்...",
+                searchBtn: "தேடு",
+                allJobs: "🔥 அனைத்து வேலைகள்",
+                nearbyJobs: "உங்களுக்கு அருகில் 3 கி.மீ-க்குள் வேலைகள்",
+                viewMap: "வரைபடம்",
+                urgentNeeded: "அவசரம்",
+                tapToListen: "கேட்க தட்டவும்",
+                applyBtn: "இப்போதே விண்ணப்பிக்கவும்",
+                readyWorkers: "உங்கள் வணிகத்திற்கு அருகில் உள்ள வேலையாட்கள்",
+                filterSkill: "திறமை வடிகட்டி",
+                call: "அழை",
+                postRequirement: "வேலை தேவையை பதிவிடுக",
+                autoFill: "தானியங்கி",
+                whatWorker: "உங்களுக்கு என்ன வகையான வேலையாள் வேண்டும்?",
+                jobTitleDesc: "வேலை தலைப்பு / விவரம்",
+                dailyPay: "சம்பளம் / கூலி (₹)",
+                timingHours: "நேரம் / வேலை வகை",
+                locationArea: "இடம் / பகுதி பெயர்",
+                voiceEnabled: "குரல் பதிவு இயக்கப்பட்டுள்ளது",
+                voiceDesc: "கீழே உள்ள AI உதவியாளரைத் தொட்டு உங்கள் தேவையைப் பேசலாம்!",
+                publishBtn: "உடனடியாக வேலை வெளியிடுக",
+                aiHelperTitle: "நம்பகமான AI உதவியாளர்",
+                aiHelperSub: "உங்கள் சொந்த மொழியில் பேசவும் அல்லது தட்டச்சு செய்யவும்",
+                aiGreeting: "👋 வணக்கம்! வேலையாட்கள் வேலை தேட 100% இலவசம்.",
+                howTrustyWorks: "TrustyWork எவ்வாறு உதவுகிறது",
+                howTrustyDesc: "சிக்கலான படிவங்கள் இல்லாமல் எளிய உள்ளூர் வேலைகளுக்காக உருவாக்கப்பட்டது.",
+                audioSupport: "ஆடியோ உதவி உள்ளது",
+                audioSupportDesc: "எந்த வேலை அட்டையிலும் உள்ள ஸ்பீக்கர் ஐகானைத் தட்டி விவரங்களைக் கேட்கலாம்!",
+                gotIt: "சரி, தொடங்குவோம்!",
+                settingsLang: "செயலி மொழி / App Language",
+                settingsRadius: "சேமிக்கப்பட்ட வேலை பகுதி (3 கி.மீ)",
+                settingsHelp: "உதவி & ஆடியோ வழிகாட்டி",
+                settingsFontSize: "எழுத்து அளவு / Font Size"
+            },
+            te: {
+                workerMode: "వర్కర్ మోడ్",
+                employerMode: "యజమాని మోడ్",
+                explore: "హోమ్",
+                myWork: "నా పని",
+                myPosts: "నా పోస్ట్‌లు",
+                postJob: "ఉద్యోగం పోస్ట్ చేయండి",
+                quickApply: "త్వరిత దరఖాస్తు",
+                chats: "చాట్స్",
+                profile: "ప్రొఫైల్",
+                welcomeTitle: "🙏 స్వాగతం రమేష్!",
+                welcomeSub: "ఈరోజు పని చేయడానికి సిద్ధంగా ఉన్నారా?",
+                jobsAvailable: "హోసూరు దగ్గర 18 స్థానిక పనులు అందుబాటులో ఉన్నాయి.",
+                speakJobs: "మాట్లాడి ఉద్యోగం వెతుకండి",
+                trustScore: "నమ్మకం స్కోర్: 98%",
+                searchPlaceholder: "టీచర్, డెలివరీ, ఎలక్ట్రిషియన్...",
+                searchBtn: "వెతుకు",
+                allJobs: "🔥 అన్ని ఉద్యోగాలు",
+                nearbyJobs: "మీకు 3 కి.మీ దూరంలో ఉన్న ఉద్యోగాలు",
+                viewMap: "మ్యాప్ చూడండి",
+                urgentNeeded: "అత్యవసరం",
+                tapToListen: "వినడానికి నొక్కండి",
+                applyBtn: "ఇప్పుడే దరఖాస్తు చేయండి",
+                readyWorkers: "మీ వ్యాపారానికి దగ్గరగా ఉన్న కార్మికులు",
+                filterSkill: "నైపుణ్యం ఫిల్టర్",
+                call: "కాల్ చేయండి",
+                postRequirement: "ఉద్యోగ అవసరాన్ని పోస్ట్ చేయండి",
+                autoFill: "ఆటో ఫిల్",
+                whatWorker: "మీకు ఎలాంటి కార్మికుడు కావాలి?",
+                jobTitleDesc: "ఉద్యోగ శీర్షిక / వివరణ",
+                dailyPay: "జీతం / వేతనం (₹)",
+                timingHours: "సమయం / పని రకం",
+                locationArea: "ప్రాంతం పేరు",
+                voiceEnabled: "వాయిస్ పోస్టింగ్ సక్రియం చేయబడింది",
+                voiceDesc: "AI అసిస్టెంట్‌ని ఉపయోగించి మీరు మీ అవసరాన్ని మాట్లాడవచ్చు!",
+                publishBtn: "వెంటనే ఉద్యోగం ప్రచురించండి",
+                aiHelperTitle: "ట్రస్టీ AI అసిస్టెంట్",
+                aiHelperSub: "మీ భాషలో మాట్లాడండి లేదా టైప్ చేయండి",
+                aiGreeting: "👋 నమస్తే! కార్మికులకు దరఖాస్తు చేసుకోవడం పూర్తిగా ఉచితం.",
+                howTrustyWorks: "TrustyWork మీకు ఎలా సహాయపడుతుంది",
+                howTrustyDesc: "సంక్లిష్టమైన దరఖాస్తులు లేకుండా సాధారణ స్థానిక పనుల కోసం రూపొందించబడింది.",
+                audioSupport: "ఆడియో సపోర్ట్ అందుబాటులో ఉంది",
+                audioSupportDesc: "ఏ ఉద్యోగ కార్డ్‌పైనైనా స్పీకర్ ఐకాన్ నొక్కి వివరాలు వినండి!",
+                gotIt: "అర్థమైంది, వెళ్దాం!",
+                settingsLang: "యాప్ భాష / App Language",
+                settingsRadius: "సేవ్ చేసిన పని ప్రాంతం (3 కి.మీ)",
+                settingsHelp: "సహాయం & ఆడియో గైడ్",
+                settingsFontSize: "ఫాంట్ పరిమాణం / Font Size"
+            },
+            hi: {
+                workerMode: "वर्कर मोड",
+                employerMode: "मालिक मोड",
+                explore: "होम",
+                myWork: "मेरा काम",
+                myPosts: "मेरी पोस्ट",
+                postJob: "नौकरी पोस्ट करें",
+                quickApply: "त्वरित आवेदन",
+                chats: "चैट",
+                profile: "प्रोफाइल",
+                welcomeTitle: "🙏 स्वागत है रमेश!",
+                welcomeSub: "आज काम के लिए तैयार हैं?",
+                jobsAvailable: "होसुर के पास 18 स्थानीय काम उपलब्ध हैं।",
+                speakJobs: "बोलकर नौकरी खोजें",
+                trustScore: "भरोसा स्कोर: 98%",
+                searchPlaceholder: "शिक्षक, डिलीवरी, इलेक्ट्रीशियन...",
+                searchBtn: "खोजें",
+                allJobs: "🔥 सभी नौकरियां",
+                nearbyJobs: "आपसे 3 किमी के भीतर नौकरियां",
+                viewMap: "मानचित्र देखें",
+                urgentNeeded: "तत्काल आवश्यक",
+                tapToListen: "सुनने के लिए टैप करें",
+                applyBtn: "अभी आवेदन करें",
+                readyWorkers: "आपके व्यवसाय के पास तैयार कामगार",
+                filterSkill: "कौशल फ़िल्टर",
+                call: "कॉल करें",
+                postRequirement: "नौकरी की आवश्यकता पोस्ट करें",
+                autoFill: "ऑटो फिल",
+                whatWorker: "आपको किस प्रकार के कामगार की आवश्यकता है?",
+                jobTitleDesc: "नौकरी का शीर्षक / विवरण",
+                dailyPay: "वेतन / पगार (₹)",
+                timingHours: "समय / कार्य प्रकार",
+                locationArea: "स्थान / क्षेत्र का नाम",
+                voiceEnabled: "वॉइस पोस्टिंग सक्षम",
+                voiceDesc: "आप नीचे AI सहायक को टैप करके बोलकर अपनी आवश्यकता बता सकते हैं!",
+                publishBtn: "तुरंत नौकरी प्रकाशित करें",
+                aiHelperTitle: "ट्रस्टी AI सहायक",
+                aiHelperSub: "अपनी भाषा में बोलें या टाइप करें",
+                aiGreeting: "👋 नमस्ते! कामगारों के लिए नौकरी खोजना और आवेदन करना 100% मुफ़्त है।",
+                howTrustyWorks: "TrustyWork आपकी कैसे मदद करता है",
+                howTrustyDesc: "जटिल फॉर्म या बायोडाटा के बिना साधारण स्थानीय काम के लिए डिज़ाइन किया गया।",
+                audioSupport: "ऑडियो सहायता उपलब्ध",
+                audioSupportDesc: "किसी भी जॉब कार्ड पर स्पीकर आइकन दबाकर विवरण सुनें!",
+                gotIt: "समझ गए, आगे बढ़ें!",
+                settingsLang: "ऐप की भाषा / Language",
+                settingsRadius: "सहेजा गया कार्य क्षेत्र (3 किमी)",
+                settingsHelp: "मदद और ऑडियो गाइड",
+                settingsFontSize: "फ़ॉन्ट आकार / Font Size"
+            },
+            kn: {
+                workerMode: "ಕೆಲಸಗಾರ ಮೋಡ್",
+                employerMode: "ಮಾಲೀಕರ ಮೋಡ್",
+                explore: "ಮುಖಪುಟ",
+                myWork: "ನನ್ನ ಕೆಲಸ",
+                myPosts: "ನನ್ನ ಪೋಸ್ಟ್‌ಗಳು",
+                postJob: "ಕೆಲಸ ಪ್ರಕಟಿಸಿ",
+                quickApply: "ತ್ವರಿತ ಅರ್ಜಿ",
+                chats: "ಚಾಟ್‌ಗಳು",
+                profile: "ಪ್ರೊಫೈಲ್",
+                welcomeTitle: "🙏 ಸ್ವಾಗತ ರಮೇಶ್!",
+                welcomeSub: "ಇವತ್ತು ಕೆಲಸ ಮಾಡಲು ಸಿದ್ಧವೇ?",
+                jobsAvailable: "ಹೊಸೂರು ಬಳಿ 18 ಸ್ಥಳೀಯ ಕೆಲಸಗಳು ಲಭ್ಯವಿವೆ.",
+                speakJobs: "ಮಾತನಾಡಿ ಕೆಲಸ ಹುಡುಕಿ",
+                trustScore: "ನಂಬಿಕೆ ಸ್ಕೋರ್: 98%",
+                searchPlaceholder: "ಶಿಕ್ಷಕ, ಡೆಲಿವರಿ, ಇಲೆಕ್ಟ್ರಿಷಿಯನ್...",
+                searchBtn: "ಹುಡುಕು",
+                allJobs: "🔥 ಎಲ್ಲಾ ಕೆಲಸಗಳು",
+                nearbyJobs: "ನಿಮ್ಮಿಂದ 3 ಕಿ.ಮೀ ಒಳಗೆ ಕೆಲಸಗಳು",
+                viewMap: "ನಕ್ಷೆ ನೋಡಿ",
+                urgentNeeded: "ತುರ್ತು",
+                tapToListen: "ಕೇಳಲು ಟ್ಯಾಪ್ ಮಾಡಿ",
+                applyBtn: "ಈಗಲೇ ಅರ್ಜಿ ಹಾಕಿ",
+                readyWorkers: "ನಿಮ್ಮ ವ್ಯಾಪಾರಕ್ಕೆ ಹತ್ತಿರವಿರುವ ಕೆಲಸಗಾರರು",
+                filterSkill: "ಕೌಶಲ್ಯ ಫಿಲ್ಟರ್",
+                call: "ಕಾಲ್ ಮಾಡಿ",
+                postRequirement: "ಕೆಲಸದ ಅಗತ್ಯವನ್ನು ಪೋಸ್ಟ್ ಮಾಡಿ",
+                autoFill: "ಸ್ವಯಂ ಭರ್ತಿ",
+                whatWorker: "ನಿಮಗೆ ಯಾವ ರೀತಿಯ ಕೆಲಸಗಾರ ಬೇಕು?",
+                jobTitleDesc: "ಕೆಲಸದ ಶೀರ್ಷಿಕೆ / ವಿವರಣೆ",
+                dailyPay: "ಸಂಬಳ / ವೇತನ (₹)",
+                timingHours: "ಸಮಯ / ಕೆಲಸದ ಪ್ರಕಾರ",
+                locationArea: "ಸ್ಥಳ / ಪ್ರದೇಶದ ಹೆಸರು",
+                voiceEnabled: "ಧ್ವನಿ ಪೋಸ್ಟಿಂಗ್ ಸಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ",
+                voiceDesc: "AI ಸಹಾಯಕರನ್ನು ಬಳಸಿ ನೀವು ಮಾತನಾಡಿ ನಿಮ್ಮ ಬೇಡಿಕೆಯನ್ನು ತಿಳಿಸಬಹುದು!",
+                publishBtn: "ತಕ್ಷಣ ಕೆಲಸ ಪ್ರಕಟಿಸಿ",
+                aiHelperTitle: "ಟ್ರಸ್ಟಿ AI ಸಹಾಯಕ",
+                aiHelperSub: "ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲಿ ಮಾತನಾಡಿ ಅಥವಾ ಟೈಪ್ ಮಾಡಿ",
+                aiGreeting: "👋 ನಮಸ್ತೆ! ಕೆಲಸಗಾರರಿಗೆ ಕೆಲಸ ಹುಡುಕಲು ಮತ್ತು ಅರ್ಜಿ ಸಲ್ಲಿಸಲು 100% ಉಚಿತ.",
+                howTrustyWorks: "TrustyWork ನಿಮಗೆ ಹೇಗೆ ಸಹಾಯ ಮಾಡುತ್ತದೆ",
+                howTrustyDesc: "ಸಂಕೀರ್ಣ ಅರ್ಜಿಗಳಿಲ್ಲದೆ ಸರಳ ಸ್ಥಳೀಯ ಕೆಲಸಗಳಿಗಾಗಿ ವಿನ್ಯಾಸಗೊಳಿಸಲಾಗಿದೆ.",
+                audioSupport: "ಆಡಿಯೋ ಬೆಂಬಲ ಲಭ್ಯವಿದೆ",
+                audioSupportDesc: "ಯಾವುದೇ ಜಾಬ್ ಕಾರ್ಡ್‌ನಲ್ಲಿರುವ ಸ್ಪೀಕರ್ ಐಕಾನ್ ಒತ್ತಿ ವಿವರಗಳನ್ನು ಕೇಳಿ!",
+                gotIt: "ಅರ್ಥವಾಯಿತು, ಹೋಗೋಣ!",
+                settingsLang: "ಅಪ್ಲಿಕೇಶನ್ ಭಾಷೆ / Language",
+                settingsRadius: "ಉಳಿತಾಯ ಕೆಲಸದ ಪ್ರದೇಶ (3 ಕಿ.ಮೀ)",
+                settingsHelp: "ಸಹಾಯ & ಆಡಿಯೋ ಮಾರ್ಗದರ್ಶಿ",
+                settingsFontSize: "ಅಕ್ಷರದ ಗಾತ್ರ / Font Size"
+            }
+        };
+
+        function t(key) {
+            return translations[currentLang][key] || translations['en'][key] || key;
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                const splash = document.getElementById('splashScreen');
+                splash.style.opacity = '0';
+                setTimeout(() => {
+                    splash.style.display = 'none';
+                    document.getElementById('onboardingModal').classList.remove('hidden');
+                }, 500);
+            }, 1200);
+        });
+
+        function setOnboardLang(langCode, btn) {
+            currentLang = langCode;
+            document.querySelectorAll('.onboard-lang-btn').forEach(b => {
+                b.classList.remove('border-trusty-500', 'bg-trusty-50', 'text-trusty-700');
+                b.classList.add('border-slate-200', 'bg-white', 'text-slate-800');
+                b.querySelector('i').className = "fa-solid fa-circle-check text-slate-300";
+            });
+            btn.classList.remove('border-slate-200', 'bg-white', 'text-slate-800');
+            btn.classList.add('border-trusty-500', 'bg-trusty-50', 'text-trusty-700');
+            btn.querySelector('i').className = "fa-solid fa-circle-check text-trusty-500";
+        }
+
+        function nextOnboardingStep() {
+            onboardingStep++;
+            const badge = document.getElementById('onboardStepBadge');
+            const content = document.getElementById('onboardingStepContent');
+            const nextBtn = document.getElementById('onboardNextBtn');
+
+            if (onboardingStep === 2) {
+                badge.innerText = "Step 2 of 3";
+                content.innerHTML = `
+                    <div class="space-y-4 animate-fade-in">
+                        <div class="w-16 h-16 rounded-2xl bg-trusty-500 text-white flex items-center justify-center text-2xl shadow-lg">
+                            <i class="fa-solid fa-users-gear"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-2xl font-black text-slate-800">What are you here for?</h2>
+                            <p class="text-sm text-slate-600 mt-1">Select how you plan to use TrustyWork today. Workers always discover and apply 100% free!</p>
+                        </div>
+                        
+                        <div class="space-y-3 pt-2">
+                            <button onclick="selectOnboardRole('worker', this)" class="onboard-role-btn w-full p-4 rounded-2xl border-2 border-trusty-500 bg-trusty-50 text-left transition flex items-center justify-between shadow-sm">
+                                <div class="flex items-center gap-3.5">
+                                    <div class="w-12 h-12 rounded-full bg-trusty-500 text-white flex items-center justify-center text-xl">
+                                        <i class="fa-solid fa-helmet-safety"></i>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-extrabold text-base text-slate-800">I'm Looking for Work</h3>
+                                        <p class="text-xs text-slate-500 mt-0.5">Find daily wage jobs, teaching positions & local gigs (100% Free).</p>
+                                    </div>
+                                </div>
+                                <i class="fa-solid fa-circle-check text-trusty-500 text-xl"></i>
+                            </button>
+
+                            <button onclick="selectOnboardRole('employer', this)" class="onboard-role-btn w-full p-4 rounded-2xl border-2 border-slate-200 bg-white text-left transition flex items-center justify-between shadow-sm hover:border-slate-300">
+                                <div class="flex items-center gap-3.5">
+                                    <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center text-xl">
+                                        <i class="fa-solid fa-store"></i>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-extrabold text-base text-slate-800">I'm Hiring Workers</h3>
+                                        <p class="text-xs text-slate-500 mt-0.5">Post requirements, boost, and hire trusted local help.</p>
+                                    </div>
+                                </div>
+                                <i class="fa-solid fa-circle-check text-slate-300 text-xl"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            } else if (onboardingStep === 3) {
+                badge.innerText = "Step 3 of 3";
+                content.innerHTML = `
+                    <div class="space-y-4 animate-fade-in text-center py-4">
+                        <div class="w-20 h-20 rounded-full bg-sunshine-500 text-white flex items-center justify-center text-3xl mx-auto shadow-lg animate-bounce">
+                            <i class="fa-solid fa-location-dot"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-2xl font-black text-slate-800">Find Work Near You</h2>
+                            <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+                                "Use your location to find jobs and workers near you."
+                            </p>
+                        </div>
+                        
+                        <div class="bg-amber-50 border border-amber-200 p-4 rounded-2xl text-xs text-amber-900 text-left space-y-2 mt-4">
+                            <div class="flex items-center gap-2 font-bold"><i class="fa-solid fa-shield-halved text-emerald-600"></i> Privacy Assured</div>
+                            <p>We only use your location to show local opportunities within 3 km of your area.</p>
+                        </div>
+                    </div>
+                `;
+                nextBtn.innerHTML = `<span>Allow Location & Start</span> <i class="fa-solid fa-check"></i>`;
+            } else {
+                finishOnboarding();
+            }
+        }
+
+        let selectedOnboardRole = 'worker';
+        function selectOnboardRole(role, btn) {
+            selectedOnboardRole = role;
+            currentRole = role;
+            document.querySelectorAll('.onboard-role-btn').forEach(b => {
+                b.classList.remove('border-trusty-500', 'bg-trusty-50');
+                b.classList.add('border-slate-200', 'bg-white');
+                b.querySelector('i.fa-circle-check').className = "fa-solid fa-circle-check text-slate-300 text-xl";
+                b.querySelector('.w-12').className = "w-12 h-12 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center text-xl";
+            });
+            btn.classList.remove('border-slate-200', 'bg-white');
+            btn.classList.add('border-trusty-500', 'bg-trusty-50');
+            btn.querySelector('i.fa-circle-check').className = "fa-solid fa-circle-check text-trusty-500 text-xl";
+            btn.querySelector('.w-12').className = "w-12 h-12 rounded-full bg-trusty-500 text-white flex items-center justify-center text-xl";
+        }
+
+        function skipOnboarding() {
+            finishOnboarding();
+        }
+
+        function finishOnboarding() {
+            document.getElementById('onboardingModal').classList.add('hidden');
+            switchTab('explore');
+            showToast("🎉 Welcome to TrustyWork!");
+        }
+
+        function toggleUserRole() {
+            currentRole = currentRole === 'worker' ? 'employer' : 'worker';
+            switchTab(currentTab);
+        }
+
+        function changeLanguage(langCode) {
+            currentLang = langCode;
+            showToast(`🌐 Language changed to ${langCode.toUpperCase()}`);
+            switchTab(currentTab);
+        }
+
+        function changeFontSize(size) {
+            currentFontSize = size;
+            const container = document.getElementById('appContainer');
+            container.classList.remove('text-scale-sm', 'text-scale-md', 'text-scale-lg', 'text-scale-xl');
+            container.classList.add(`text-scale-${size}`);
+            showToast(`🔤 Font size updated to ${size.toUpperCase()}`);
+        }
+
+        function switchTab(tabName) {
+            currentTab = tabName;
+            
+            ['explore', 'myjobs', 'post', 'chats', 'profile'].forEach(t => {
+                const el = document.getElementById(`nav-${t}`);
+                if (el) {
+                    if (t === tabName) {
+                        el.classList.remove('text-slate-400');
+                        el.classList.add('text-trusty-500', 'font-bold');
+                    } else {
+                        el.classList.remove('text-trusty-500', 'font-bold');
+                        el.classList.add('text-slate-400');
+                    }
+                }
+            });
+
+            document.getElementById('roleToggleText').innerText = currentRole === 'worker' ? t('workerMode') : t('employerMode');
+            document.getElementById('navExploreLabel').innerText = t('explore');
+            document.getElementById('navMyJobsLabel').innerText = currentRole === 'worker' ? t('myWork') : t('myPosts');
+            document.getElementById('navPostLabel').innerText = currentRole === 'worker' ? t('quickApply') : t('postJob');
+            document.getElementById('navChatsLabel').innerText = t('chats');
+            document.getElementById('navProfileLabel').innerText = t('profile');
+
+            document.getElementById('navJobsIcon').className = currentRole === 'worker' ? "fa-solid fa-briefcase text-lg" : "fa-solid fa-users text-lg";
+            document.getElementById('navPostIcon').className = currentRole === 'worker' ? "fa-solid fa-bolt text-lg" : "fa-solid fa-plus text-lg";
+            document.getElementById('navProfileIcon').className = currentRole === 'worker' ? "fa-solid fa-user-shield text-lg" : "fa-solid fa-store text-lg";
+
+            const main = document.getElementById('mainContent');
+            
+            if (tabName === 'explore') {
+                renderExploreView(main);
+            } else if (tabName === 'myjobs') {
+                renderMyJobsView(main);
+            } else if (tabName === 'post') {
+                renderPostJobView(main);
+            } else if (tabName === 'chats') {
+                renderChatsView(main);
+            } else if (tabName === 'profile') {
+                renderProfileView(main);
+            }
+        }
+    </script>
+
+    <script>
+        const jobsData = [
+            {
+                id: 1,
+                title: 'Maths Teacher',
+                category: 'Education & Teaching',
+                company: 'ABC School',
+                location: 'Hosur',
+                pay: '₹20,000–₹30,000/month',
+                timing: 'Full-time',
+                match: '94% Match',
+                matchDetails: {
+                    skills: '✓ Skills match (Maths & teaching)',
+                    experience: '✓ Experience match (5 yrs)',
+                    location: '✓ Location match (Hosur)',
+                    salary: '✓ Salary match (₹25k avg)'
+                },
+                urgent: false,
+                verified: true,
+                rating: 4.8,
+                reviewsCount: 32,
+                description: 'Looking for an experienced and passionate Maths Teacher for middle school students. Friendly environment and professional growth opportunities.',
+                employer: 'Principal R. Sharma',
+                phone: '+91 98421 XXXXX',
+                audioText: 'Maths Teacher needed at ABC School in Hosur. Salary 20,000 to 30,000 rupees per month. Full-time position. 94% match for your profile.'
+            },
+            {
+                id: 2,
+                title: 'Bakery Master / Baker',
+                category: 'Food & Bakery',
+                company: 'Sri Krishna Sweets & Bakery',
+                location: 'Hosur',
+                pay: '₹22,000–₹30,000 / month',
+                timing: 'Full-time',
+                match: '91% Match',
+                matchDetails: {
+                    skills: '✓ Skills match (Baking & sweets)',
+                    experience: '✓ Experience match (4+ yrs)',
+                    location: '✓ Location match (Hosur)',
+                    salary: '✓ Salary match'
+                },
+                urgent: true,
+                verified: true,
+                rating: 4.9,
+                reviewsCount: 45,
+                description: 'Experienced baker needed for daily bread preparation and cake decoration. Free breakfast and tea provided.',
+                employer: 'K. Sundaram (Owner)',
+                phone: '+91 98432 XXXXX',
+                audioText: 'Bakery Master needed at Sri Krishna Sweets in Hosur. Pay 22,000 to 30,000 rupees per month. Full-time. Urgent requirement.'
+            },
+            {
+                id: 3,
+                title: 'Hair Stylist & Salon Expert',
+                category: 'Beauty & Grooming',
+                company: 'Glamour Unisex Salon',
+                location: 'Hosur',
+                pay: '₹600 / day + Commission',
+                timing: 'Part-time / Full-time',
+                match: '89% Match',
+                matchDetails: {
+                    skills: '✓ Skills match',
+                    experience: '✓ Experience match',
+                    location: '✓ Location match (Hosur)',
+                    salary: '✓ Daily pay match'
+                },
+                urgent: true,
+                verified: true,
+                rating: 4.7,
+                reviewsCount: 28,
+                description: 'Looking for professional hair stylists with experience in modern haircuts, styling, and coloring. High customer footfall.',
+                employer: 'Pooja Reddy',
+                phone: '+91 97891 XXXXX',
+                audioText: 'Hair Stylist needed at Glamour Unisex Salon in Hosur. Pay 600 rupees per day plus commission.'
+            },
+            {
+                id: 4,
+                title: 'House Painter & Wall Decorator',
+                category: 'Construction & Painting',
+                company: 'Royal Home Services',
+                location: 'Hosur',
+                pay: '₹800 / day',
+                timing: 'Contract (5 days)',
+                match: '86% Match',
+                matchDetails: {
+                    skills: '✓ Skills match (Painting)',
+                    experience: '✓ Experience match',
+                    location: '✓ Location match',
+                    salary: '✓ Daily wage match'
+                },
+                urgent: false,
+                verified: true,
+                rating: 4.8,
+                reviewsCount: 19,
+                description: 'Skilled painter needed for residential villa interior and exterior painting work. Daily cash settlement.',
+                employer: 'S. Murugan',
+                phone: '+91 94431 XXXXX',
+                audioText: 'House painter needed in Hosur. Pay 800 rupees per day. 5-day contract work.'
+            }
+        ];
+
+        const workersData = [
+            {
+                id: 1,
+                name: 'Ramesh Kumar',
+                skill: 'Electrician & Wiring Expert',
+                experience: '6 years experience in residential wiring & appliance repair',
+                distance: '0.8 km away',
+                rating: 4.9,
+                verified: true,
+                match: '92% Match',
+                phone: '+91 94821 XXXXX',
+                badge: 'Verified Worker'
+            },
+            {
+                id: 2,
+                name: 'P. Priya',
+                skill: 'Maths Tutor & Teacher',
+                experience: '5 years experience teaching high school mathematics',
+                distance: '1.2 km away',
+                rating: 4.9,
+                verified: true,
+                match: '90% Match',
+                phone: '+91 97812 XXXXX',
+                badge: 'Verified Worker'
+            }
+        ];
+
+        function renderExploreView(container) {
+            if (currentRole === 'worker') {
+                container.innerHTML = `
+                    <div class="p-4 space-y-5 animate-fade-in">
+                        <!-- Top Greeting Banner -->
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Welcome back</span>
+                                <h2 class="text-2xl font-black text-slate-800">Hello 👋, Ramesh</h2>
+                            </div>
+                            <div onclick="switchTab('profile')" class="w-12 h-12 rounded-full bg-trusty-100 border-2 border-trusty-500 text-trusty-700 flex items-center justify-center font-bold shadow cursor-pointer">
+                                RK
+                            </div>
+                        </div>
+
+                        <!-- Free Worker Banner -->
+                        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 text-xs text-emerald-900 flex items-center justify-between shadow-sm">
+                            <div class="flex items-center gap-2">
+                                <i class="fa-solid fa-circle-check text-emerald-600 text-base"></i>
+                                <span><strong>100% Free for Workers:</strong> Discover & apply to all jobs without any fees.</span>
+                            </div>
+                        </div>
+
+                        <!-- AI VOICE SEARCH & PROMINENT SEARCH AREA -->
+                        <div class="bg-gradient-to-br from-trusty-500 to-trusty-600 rounded-3xl p-5 text-white shadow-xl space-y-3 relative overflow-hidden">
+                            <div class="absolute -right-6 -bottom-6 text-white/10 text-8xl font-black pointer-events-none">
+                                <i class="fa-solid fa-microphone-lines"></i>
+                            </div>
+                            <h3 class="font-extrabold text-lg flex items-center gap-2">
+                                <i class="fa-solid fa-sparkles text-sunshine-500"></i> AI-Powered Voice Job Finder
+                            </h3>
+                            <p class="text-xs text-trusty-100">Speak in Telugu, Tamil, Hindi, Kannada or English:</p>
+                            
+                            <div class="bg-white rounded-2xl p-2 flex items-center shadow-md">
+                                <i class="fa-solid fa-magnifying-glass text-slate-400 ml-3 mr-2"></i>
+                                <input type="text" id="mainSearchInput" placeholder="e.g. Bakery master job in Hosur" class="w-full text-sm text-slate-800 bg-transparent focus:outline-none">
+                                <button onclick="openAIAssistant()" class="bg-trusty-500 hover:bg-trusty-600 text-white px-3.5 py-2.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 transition shrink-0 shadow">
+                                    <i class="fa-solid fa-microphone"></i> 🎤 Speak to Search
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- AI Recommended Job Cards with Consistent Green Trust Signals -->
+                        <div class="space-y-3">
+                            <div class="flex justify-between items-center">
+                                <h3 class="font-extrabold text-slate-800 text-sm flex items-center gap-1.5">
+                                    <i class="fa-solid fa-star text-sunshine-500"></i> AI Recommended Jobs in Hosur
+                                </h3>
+                                <span class="text-xs font-bold text-trusty-600">Top Matches</span>
+                            </div>
+
+                            <div class="space-y-3">
+                                ${jobsData.map(job => `
+                                    <div onclick="openJobDetails(${job.id})" class="bg-white rounded-3xl p-4 shadow-sm border-2 ${job.urgent ? 'border-red-300' : 'border-trusty-500/20'} hover:border-trusty-500 transition cursor-pointer relative overflow-hidden">
+                                        ${job.urgent ? '<span class="absolute top-0 right-0 bg-red-500 text-white text-[10px] font-bold px-3 py-1 rounded-bl-2xl uppercase tracking-wider">🔴 Urgent Needed</span>' : ''}
+                                        
+                                        <div class="flex justify-between items-start pr-12">
+                                            <div>
+                                                <h4 class="font-extrabold text-lg text-slate-800">${job.title}</h4>
+                                                <p class="text-xs font-semibold text-slate-500">${job.company}</p>
+                                            </div>
+                                        </div>
+
+                                        <div class="grid grid-cols-2 gap-2 my-3 bg-slate-50 p-3 rounded-2xl text-xs space-y-1">
+                                            <div class="flex items-center gap-2 text-slate-700 font-semibold col-span-2">
+                                                <i class="fa-solid fa-location-dot text-red-500"></i> 📍 ${job.location}
+                                            </div>
+                                            <div class="flex items-center gap-2 text-local-600 font-bold col-span-2">
+                                                <i class="fa-solid fa-indian-rupee-sign text-local-500"></i> 💰 ${job.pay}
+                                            </div>
+                                            <div class="flex items-center gap-2 text-slate-600">
+                                                <i class="fa-solid fa-clock text-trusty-500"></i> 🕐 ${job.timing}
+                                            </div>
+                                            <div class="flex items-center gap-2 text-amber-600 font-bold">
+                                                <i class="fa-solid fa-star text-sunshine-500"></i> ⭐ ${job.rating} (${job.reviewsCount})
+                                            </div>
+                                        </div>
+
+                                        <!-- AI Job Matching Details -->
+                                        <div class="bg-amber-50/80 border border-amber-200/60 p-2.5 rounded-2xl mb-3 space-y-1">
+                                            <div class="flex items-center justify-between text-xs font-black text-amber-900">
+                                                <span>🤖 AI Match: ${job.match}</span>
+                                                <span class="text-[10px] text-amber-700 font-normal">Tap for details</span>
+                                            </div>
+                                            <div class="grid grid-cols-2 gap-1 text-[11px] text-slate-700 pt-0.5 font-medium">
+                                                <span>${job.matchDetails.skills}</span>
+                                                <span>${job.matchDetails.location}</span>
+                                                <span>${job.matchDetails.experience}</span>
+                                                <span>${job.matchDetails.salary}</span>
+                                            </div>
+                                        </div>
+
+                                        <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+                                            <div class="flex items-center gap-2">
+                                                ${job.verified ? '<span class="text-local-600 text-xs font-bold flex items-center gap-1">🟢 ✓ Verified Employer</span>' : ''}
+                                            </div>
+                                            <button onclick="event.stopPropagation(); applyJobSuccess()" class="bg-trusty-500 hover:bg-trusty-600 text-white font-extrabold px-4 py-2 rounded-2xl text-xs shadow-sm transition">
+                                                [Apply Free]
+                                            </button>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                // EMPLOYER HOME SCREEN WITH MONETIZATION & VERIFICATION
+                container.innerHTML = `
+                    <div class="p-4 space-y-5 animate-fade-in">
+                        <!-- Employer Banner -->
+                        <div class="bg-gradient-to-r from-slate-800 to-slate-900 rounded-3xl p-5 text-white shadow-xl space-y-3">
+                            <div class="flex justify-between items-center">
+                                <span class="bg-local-500 text-white text-[11px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider">🏢 Employer Dashboard</span>
+                                <span class="text-emerald-400 text-xs font-bold flex items-center gap-1">🟢 ✓ Verified Employer</span>
+                            </div>
+                            <h2 class="text-2xl font-black">Find the right worker faster.</h2>
+                            <p class="text-xs text-slate-300">Hire verified local helpers, teachers, and professionals in Hosur.</p>
+                            <div class="pt-2 flex gap-2">
+                                <button onclick="switchTab('post')" class="flex-1 bg-trusty-500 hover:bg-trusty-600 text-white font-black py-3 rounded-2xl shadow-lg transition flex items-center justify-center gap-2 text-xs">
+                                    <i class="fa-solid fa-plus-circle text-sm"></i> Post Job
+                                </button>
+                                <button onclick="openEmployerMonetizationModal()" class="flex-1 bg-amber-500 hover:bg-amber-600 text-white font-black py-3 rounded-2xl shadow-lg transition flex items-center justify-center gap-2 text-xs">
+                                    <i class="fa-solid fa-bolt text-sm"></i> Boost & Plans
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Quick Metrics Summary -->
+                        <div class="grid grid-cols-3 gap-2.5">
+                            <div class="bg-white p-3 rounded-2xl border text-center shadow-sm">
+                                <span class="block text-lg font-black text-trusty-600">2</span>
+                                <span class="text-[11px] font-semibold text-slate-500">Active Jobs</span>
+                            </div>
+                            <div class="bg-white p-3 rounded-2xl border text-center shadow-sm">
+                                <span class="block text-lg font-black text-local-600">5</span>
+                                <span class="text-[11px] font-semibold text-slate-500">New Apps</span>
+                            </div>
+                            <div class="bg-white p-3 rounded-2xl border text-center shadow-sm">
+                                <span class="block text-lg font-black text-amber-600">3</span>
+                                <span class="text-[11px] font-semibold text-slate-500">Shortlisted</span>
+                            </div>
+                        </div>
+
+                        <!-- Monetization Quick Cards for Employers -->
+                        <div class="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-3xl p-4 space-y-3">
+                            <div class="flex justify-between items-center">
+                                <h3 class="font-extrabold text-slate-800 text-xs uppercase tracking-wider flex items-center gap-1.5">
+                                    <i class="fa-solid fa-rocket text-amber-600"></i> Employer Promotion Tools
+                                </h3>
+                                <button onclick="openEmployerMonetizationModal()" class="text-xs font-bold text-trusty-600 underline">View Plans & Pricing</button>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div onclick="openBoostJobModal()" class="bg-white p-3 rounded-2xl border border-amber-300 hover:border-trusty-500 cursor-pointer shadow-sm space-y-1 transition">
+                                    <div class="font-extrabold text-xs text-slate-800 flex items-center gap-1">
+                                        <i class="fa-solid fa-bolt text-trusty-500"></i> Boost Job
+                                    </div>
+                                    <p class="text-[10px] text-slate-600 leading-tight">"Get more visibility for your job."</p>
+                                </div>
+                                <div onclick="openFeaturedJobModal()" class="bg-white p-3 rounded-2xl border border-amber-300 hover:border-trusty-500 cursor-pointer shadow-sm space-y-1 transition">
+                                    <div class="font-extrabold text-xs text-slate-800 flex items-center gap-1">
+                                        <i class="fa-solid fa-star text-sunshine-500"></i> Featured Job
+                                    </div>
+                                    <p class="text-[10px] text-slate-600 leading-tight">"Show your job to more suitable workers."</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- AI Recommended Workers with Consistent Green Trust Signals -->
+                        <div class="space-y-3">
+                            <div class="flex justify-between items-center">
+                                <h3 class="font-extrabold text-slate-800 text-sm flex items-center gap-1.5">
+                                    <i class="fa-solid fa-user-check text-local-500"></i> AI Recommended Workers
+                                </h3>
+                                <span class="text-xs font-bold text-trusty-600">Best Matches</span>
+                            </div>
+
+                            <div class="space-y-3">
+                                ${workersData.map(worker => `
+                                    <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200 space-y-3">
+                                        <div class="flex justify-between items-start">
+                                            <div class="flex items-center gap-3">
+                                                <div class="w-12 h-12 rounded-full bg-trusty-100 text-trusty-600 flex items-center justify-center font-bold text-lg shadow-inner">
+                                                    ${worker.name.charAt(0)}
+                                                </div>
+                                                <div>
+                                                    <div class="flex items-center gap-1.5">
+                                                        <h4 class="font-extrabold text-sm text-slate-800">${worker.name}</h4>
+                                                        <span class="text-local-600 text-xs font-bold flex items-center gap-0.5">
+                                                            🟢 ✓ Verified Worker
+                                                        </span>
+                                                    </div>
+                                                    <p class="text-xs text-trusty-600 font-semibold">${worker.skill}</p>
+                                                    <p class="text-[11px] text-slate-500">${worker.experience}</p>
+                                                </div>
+                                            </div>
+                                            <span class="bg-amber-50 text-amber-700 text-[10px] font-extrabold px-2 py-1 rounded-full">${worker.match}</span>
+                                        </div>
+
+                                        <div class="flex items-center justify-between pt-2 border-t text-xs text-slate-500">
+                                            <span><i class="fa-solid fa-location-dot text-slate-400"></i> ${worker.distance} • ⭐ ${worker.rating}</span>
+                                            <div class="flex gap-2">
+                                                <button onclick="switchTab('profile')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3 py-1.5 rounded-xl transition">
+                                                    View Profile
+                                                </button>
+                                                <button onclick="openChatRoom('${worker.name}')" class="bg-local-500 hover:bg-local-600 text-white font-bold px-3 py-1.5 rounded-xl transition flex items-center gap-1">
+                                                    <i class="fa-solid fa-comment"></i> Chat
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function renderMyJobsView(container) {
+            container.innerHTML = `
+                <div class="p-4 space-y-4 animate-fade-in">
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 text-xs text-emerald-900 flex items-center justify-between">
+                        <span>🟢 <strong>Workers Application Status:</strong> 100% Free discovery & applications active.</span>
+                    </div>
+
+                    <h2 class="text-xl font-black text-slate-800">My Job Applications & Status</h2>
+                    <div class="space-y-3">
+                        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200 space-y-3">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h4 class="font-extrabold text-base text-slate-800">Maths Teacher</h4>
+                                    <p class="text-xs text-slate-500">ABC School, Hosur <span class="text-local-600 font-bold ml-1">🟢 ✓ Verified Employer</span></p>
+                                </div>
+                                <span class="bg-local-50 text-local-600 text-[10px] font-extrabold px-2.5 py-1 rounded-full">🟢 Selected</span>
+                            </div>
+                            
+                            <!-- Status Tracker -->
+                            <div class="grid grid-cols-4 gap-1 text-center pt-2">
+                                <div class="bg-local-500 text-white text-[10px] font-bold p-1.5 rounded-lg">Applied</div>
+                                <div class="bg-local-500 text-white text-[10px] font-bold p-1.5 rounded-lg">Viewed</div>
+                                <div class="bg-local-500 text-white text-[10px] font-bold p-1.5 rounded-lg">Shortlisted</div>
+                                <div class="bg-local-500 text-white text-[10px] font-bold p-1.5 rounded-lg shadow">Selected 🎉</div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200 space-y-3">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h4 class="font-extrabold text-base text-slate-800">Bakery Master</h4>
+                                    <p class="text-xs text-slate-500">Sri Krishna Sweets <span class="text-local-600 font-bold ml-1">🟢 ✓ Verified Employer</span></p>
+                                </div>
+                                <span class="bg-amber-50 text-amber-700 text-[10px] font-extrabold px-2.5 py-1 rounded-full">⏳ Viewed by Employer</span>
+                            </div>
+                            
+                            <!-- Status Tracker -->
+                            <div class="grid grid-cols-4 gap-1 text-center pt-2">
+                                <div class="bg-local-500 text-white text-[10px] font-bold p-1.5 rounded-lg">Applied</div>
+                                <div class="bg-local-500 text-white text-[10px] font-bold p-1.5 rounded-lg">Viewed</div>
+                                <div class="bg-slate-100 text-slate-400 text-[10px] font-bold p-1.5 rounded-lg">Shortlisted</div>
+                                <div class="bg-slate-100 text-slate-400 text-[10px] font-bold p-1.5 rounded-lg">Selected</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderPostJobView(container) {
+            container.innerHTML = `
+                <div class="p-4 space-y-4 animate-fade-in">
+                    <div class="bg-gradient-to-r from-trusty-500 to-trusty-600 rounded-3xl p-4 text-white shadow-lg space-y-2">
+                        <div class="flex justify-between items-center">
+                            <h2 class="font-black text-lg">📢 Post a Job Requirement</h2>
+                            <span class="text-emerald-300 text-xs font-bold flex items-center gap-1">🟢 ✓ Verified Employer</span>
+                        </div>
+                        <p class="text-xs text-trusty-100">Quickly post daily wage, shop helper or teaching roles. Optional Business Plans & Boost available.</p>
+                    </div>
+
+                    <div class="bg-white rounded-3xl p-5 shadow-sm border space-y-4">
+                        <div class="space-y-1">
+                            <label class="block text-xs font-bold text-slate-700">What worker do you need?</label>
+                            <input type="text" placeholder="e.g. Delivery Helper, Cook, Salesman" class="w-full bg-slate-50 border rounded-2xl p-3 text-sm focus:outline-none focus:border-trusty-500">
+                        </div>
+
+                        <div class="space-y-1">
+                            <label class="block text-xs font-bold text-slate-700">Daily Salary / Pay (₹)</label>
+                            <input type="text" placeholder="e.g. ₹600/day or ₹18,000/month" class="w-full bg-slate-50 border rounded-2xl p-3 text-sm focus:outline-none focus:border-trusty-500">
+                        </div>
+
+                        <div class="space-y-1">
+                            <label class="block text-xs font-bold text-slate-700">Location / Area Name</label>
+                            <input type="text" value="Hosur, Tamil Nadu" class="w-full bg-slate-50 border rounded-2xl p-3 text-sm focus:outline-none focus:border-trusty-500">
+                        </div>
+
+                        <!-- Monetization Quick Option for Employers -->
+                        <div class="bg-amber-50 border border-amber-200 p-3 rounded-2xl flex items-center justify-between text-xs text-amber-900">
+                            <div>
+                                <span class="font-bold block">🚀 Boost or Feature Job</span>
+                                <span class="text-[11px]">Get more visibility and suitable workers faster</span>
+                            </div>
+                            <button onclick="openEmployerMonetizationModal()" class="bg-amber-500 text-white font-bold px-3 py-2 rounded-xl shadow">View Plans</button>
+                        </div>
+
+                        <button onclick="showToast('🎉 Job Posted Instantly! Local workers notified.')" class="w-full bg-trusty-500 hover:bg-trusty-600 text-white font-black py-4 rounded-2xl shadow-lg transition">
+                            Publish Job Instantly (Free Tier)
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderChatsView(container) {
+            container.innerHTML = `
+                <div class="p-4 space-y-3 animate-fade-in">
+                    <h2 class="text-xl font-black text-slate-800">Messages & Enquiries</h2>
+                    
+                    <div onclick="openChatRoom('ABC School')" class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200 flex items-center gap-3.5 cursor-pointer hover:border-trusty-500 transition">
+                        <div class="w-12 h-12 rounded-full bg-trusty-100 text-trusty-600 flex items-center justify-center font-bold text-lg shadow-inner">
+                            🏫
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex justify-between items-center">
+                                <h4 class="font-extrabold text-sm text-slate-800 flex items-center gap-1">Principal R. Sharma <span class="text-local-600 text-xs font-bold">🟢 ✓ Verified Employer</span></h4>
+                                <span class="text-[10px] text-slate-400">10:42 AM</span>
+                            </div>
+                            <p class="text-xs text-slate-600 truncate mt-0.5">"Congratulations Ramesh! When can you join for demo class?"</p>
+                        </div>
+                        <span class="w-3 h-3 bg-local-500 rounded-full"></span>
+                    </div>
+
+                    <div onclick="openChatRoom('Sri Krishna Sweets')" class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200 flex items-center gap-3.5 cursor-pointer hover:border-trusty-500 transition">
+                        <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-lg shadow-inner">
+                            🥖
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex justify-between items-center">
+                                <h4 class="font-extrabold text-sm text-slate-800 flex items-center gap-1">K. Sundaram <span class="text-local-600 text-xs font-bold">🟢 ✓ Verified Employer</span></h4>
+                                <span class="text-[10px] text-slate-400">Yesterday</span>
+                            </div>
+                            <p class="text-xs text-slate-600 truncate mt-0.5">"We reviewed your portfolio photos. Great cake decoration skills!"</p>
+                        </div>
+                        <span class="w-3 h-3 bg-local-500 rounded-full"></span>
+                    </div>
+                </div>
+            `;
+        }
+
+        // WORKER PROFILE IMPLEMENTATION WITH VERIFICATION & FREE NOTICE
+        function renderProfileView(container) {
+            container.innerHTML = `
+                <div class="p-4 space-y-5 animate-fade-in">
+                    <!-- Top Section: Photo, Name, Verified Worker Badge -->
+                    <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200 text-center space-y-3 relative overflow-hidden">
+                        <div class="absolute top-3 right-3 text-local-600 text-xs font-bold flex items-center gap-1 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
+                            🟢 ✓ Verified Worker
+                        </div>
+                        <div class="w-20 h-20 rounded-full bg-trusty-100 text-trusty-600 font-extrabold text-2xl flex items-center justify-center mx-auto shadow-inner mt-2 border-2 border-trusty-500">
+                            RK
+                        </div>
+                        <div>
+                            <h2 class="font-extrabold text-xl text-slate-800">Ramesh Kumar</h2>
+                            <p class="text-xs text-trusty-600 font-bold mt-0.5">Master Electrician & Multi-Skill Artisan</p>
+                            <p class="text-xs text-slate-500 mt-1"><i class="fa-solid fa-location-dot text-red-500"></i> Hosur, Tamil Nadu • 6 Years Experience</p>
+                            <div class="flex items-center justify-center gap-1 mt-2 text-amber-600 font-bold text-xs">
+                                <i class="fa-solid fa-star text-sunshine-500"></i> ⭐ 4.9 (48 Reviews)
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Worker Free Access Notice -->
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 text-xs text-emerald-900 space-y-1">
+                        <div class="font-extrabold flex items-center gap-1.5"><i class="fa-solid fa-circle-check text-emerald-600"></i> Worker Access Guarantee</div>
+                        <p class="text-slate-700">Job discovery, application, and messaging are <strong>100% free</strong> for all workers. You will never be asked to pay.</p>
+                    </div>
+
+                    <!-- About Me -->
+                    <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200 space-y-2">
+                        <h3 class="text-xs font-extrabold text-trusty-600 uppercase tracking-wider">About Me</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Reliable and dedicated technical professional based in Hosur. Specializing in advanced electrical wiring, home renovation, appliance troubleshooting, and custom decorative lighting. Known for punctuality and clean workmanship.
+                        </p>
+                    </div>
+
+                    <!-- Skills & Experience -->
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200 space-y-2">
+                            <h3 class="text-xs font-extrabold text-trusty-600 uppercase tracking-wider">Skills</h3>
+                            <div class="flex flex-wrap gap-1.5">
+                                <span class="bg-slate-100 text-slate-700 text-[11px] font-semibold px-2.5 py-1 rounded-xl">Electrical Wiring</span>
+                                <span class="bg-slate-100 text-slate-700 text-[11px] font-semibold px-2.5 py-1 rounded-xl">Panel Board</span>
+                                <span class="bg-slate-100 text-slate-700 text-[11px] font-semibold px-2.5 py-1 rounded-xl">AC Repair</span>
+                                <span class="bg-slate-100 text-slate-700 text-[11px] font-semibold px-2.5 py-1 rounded-xl">House Painting</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200 space-y-2">
+                            <h3 class="text-xs font-extrabold text-trusty-600 uppercase tracking-wider">Availability & Pay</h3>
+                            <div class="space-y-1 text-xs text-slate-700">
+                                <p><strong>Availability:</strong> Full-time / Immediate</p>
+                                <p><strong>Expected Salary:</strong> ₹20,000–₹30,000/mo or ₹700/day</p>
+                                <p><strong>Languages:</strong> Tamil, English, Telugu</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- WORK PORTFOLIO UI -->
+                    <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200 space-y-3">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <h3 class="text-xs font-extrabold text-trusty-600 uppercase tracking-wider">Work Portfolio</h3>
+                                <p class="text-[10px] text-slate-400">Before / After & Past Projects</p>
+                            </div>
+                            <button onclick="openAddPortfolioModal()" class="bg-trusty-500 hover:bg-trusty-600 text-white font-extrabold px-3 py-2 rounded-2xl text-xs shadow-md transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-plus-circle text-sm"></i> + Add Work Photo
+                            </button>
+                        </div>
+
+                        <div id="portfolioItemsContainer" class="space-y-3 pt-1">
+                            ${workerPortfolioItems.map(item => `
+                                <div class="bg-slate-50 p-3 rounded-2xl border space-y-2">
+                                    <div class="flex justify-between items-start">
+                                        <h4 class="font-extrabold text-xs text-slate-800 flex items-center gap-1.5">
+                                            <i class="fa-solid fa-bolt text-sunshine-500"></i> ${item.title}
+                                        </h4>
+                                        <span class="bg-amber-50 text-amber-800 text-[9px] font-bold px-2 py-0.5 rounded-full">${item.type}</span>
+                                    </div>
+                                    <p class="text-[11px] text-slate-600">${item.description}</p>
+                                    <div class="grid grid-cols-2 gap-2 text-center pt-1">
+                                        <div class="relative bg-white p-2 rounded-xl border">
+                                            <span class="absolute top-1 left-1 bg-red-500 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">Before</span>
+                                            <div class="h-20 bg-slate-200 rounded-lg flex items-center justify-center text-slate-400 text-xs font-bold mt-2">
+                                                <i class="fa-solid fa-camera text-base text-slate-400"></i>
+                                            </div>
+                                        </div>
+                                        <div class="relative bg-white p-2 rounded-xl border">
+                                            <span class="absolute top-1 left-1 bg-local-500 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">After</span>
+                                            <div class="h-20 bg-emerald-50 rounded-lg flex items-center justify-center text-emerald-600 text-xs font-bold mt-2">
+                                                <i class="fa-solid fa-circle-check text-base text-local-500"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <!-- Quick Demo Button to View Employer Profile -->
+                    <div class="pt-1">
+                        <button onclick="openEmployerProfileModal()" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold py-3 rounded-2xl text-xs shadow-md transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-store"></i> Preview Sample Employer Profile (ABC School)
+                        </button>
+                    </div>
+
+                    <!-- Language & Typography Settings -->
+                    <div class="bg-white rounded-3xl p-3 shadow-sm border border-slate-200 space-y-3">
+                        <h3 class="text-xs font-extrabold text-slate-400 uppercase tracking-wider px-3 pt-2">${t('settingsLang')}</h3>
+                        <div class="grid grid-cols-5 gap-1.5 px-2">
+                            <button onclick="changeLanguage('en')" class="py-2 rounded-xl text-xs font-bold transition ${currentLang === 'en' ? 'bg-trusty-500 text-white shadow' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">EN</button>
+                            <button onclick="changeLanguage('ta')" class="py-2 rounded-xl text-xs font-bold transition ${currentLang === 'ta' ? 'bg-trusty-500 text-white shadow' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">தமிழ்</button>
+                            <button onclick="changeLanguage('te')" class="py-2 rounded-xl text-xs font-bold transition ${currentLang === 'te' ? 'bg-trusty-500 text-white shadow' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">తెలుగు</button>
+                            <button onclick="changeLanguage('hi')" class="py-2 rounded-xl text-xs font-bold transition ${currentLang === 'hi' ? 'bg-trusty-500 text-white shadow' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">हिंदी</button>
+                            <button onclick="changeLanguage('kn')" class="py-2 rounded-xl text-xs font-bold transition ${currentLang === 'kn' ? 'bg-trusty-500 text-white shadow' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">ಕನ್ನಡ</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // MONETIZATION UI MODALS (BOOST JOB, FEATURED JOB, BUSINESS PLANS)
+        function openEmployerMonetizationModal() {
+            const modal = document.getElementById('jobDetailModal');
+            const content = document.getElementById('jobDetailContent');
+
+            content.innerHTML = `
+                <div class="flex justify-between items-start border-b pb-3">
+                    <div>
+                        <span class="text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full">Employer Monetization & Plans</span>
+                        <h3 class="font-extrabold text-xl text-slate-800 mt-1">🚀 Boost, Feature & Business Plans</h3>
+                        <p class="text-xs text-slate-500">Clear pricing and features for employers. (Workers are always 100% free)</p>
+                    </div>
+                    <button onclick="closeJobDetails()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center hover:bg-slate-200">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <div class="space-y-4 max-h-[70vh] overflow-y-auto pr-1">
+                    <!-- Boost Job Feature -->
+                    <div class="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 p-4 rounded-3xl space-y-2">
+                        <div class="flex justify-between items-center">
+                            <h4 class="font-extrabold text-sm text-slate-900 flex items-center gap-1.5">
+                                <i class="fa-solid fa-bolt text-trusty-500"></i> Boost Job
+                            </h4>
+                            <span class="bg-trusty-500 text-white text-xs font-extrabold px-3 py-1 rounded-xl">₹199 / job</span>
+                        </div>
+                        <p class="text-xs text-slate-700">"Get more visibility for your job." Pushes your listing to the top of regional search results for 7 days.</p>
+                        <button onclick="showToast('⚡ Job Boosted Successfully! Increased visibility activated.')" class="w-full bg-trusty-500 hover:bg-trusty-600 text-white font-bold py-2.5 rounded-xl text-xs shadow transition">
+                            Boost This Job Now
+                        </button>
+                    </div>
+
+                    <!-- Featured Job Feature -->
+                    <div class="bg-gradient-to-r from-amber-50 to-yellow-50 border border-amber-200 p-4 rounded-3xl space-y-2">
+                        <div class="flex justify-between items-center">
+                            <h4 class="font-extrabold text-sm text-slate-900 flex items-center gap-1.5">
+                                <i class="fa-solid fa-star text-sunshine-500"></i> Featured Job
+                            </h4>
+                            <span class="bg-sunshine-600 text-white text-xs font-extrabold px-3 py-1 rounded-xl">₹399 / job</span>
+                        </div>
+                        <p class="text-xs text-slate-700">"Show your job to more suitable workers." Highlights your listing with a special badge and matches it with top-rated local candidates.</p>
+                        <button onclick="showToast('⭐ Job Featured Successfully! Highlighted badge activated.')" class="w-full bg-sunshine-600 hover:bg-sunshine-500 text-white font-bold py-2.5 rounded-xl text-xs shadow transition">
+                            Feature This Job Now
+                        </button>
+                    </div>
+
+                    <!-- Business Plans -->
+                    <div class="space-y-3 pt-2">
+                        <h4 class="text-xs font-extrabold text-slate-800 uppercase tracking-wider">🏢 Employer Business Plans</h4>
+                        
+                        <!-- Free Plan -->
+                        <div class="bg-white p-4 rounded-3xl border border-slate-200 space-y-2">
+                            <div class="flex justify-between items-center">
+                                <span class="font-extrabold text-sm text-slate-800">Free Tier</span>
+                                <span class="text-xs font-bold text-slate-500">₹0 / month</span>
+                            </div>
+                            <ul class="text-xs text-slate-600 space-y-1">
+                                <li>✓ 1 Active Job Posting</li>
+                                <li>✓ Standard Local Search Placement</li>
+                                <li>✓ Direct Worker Chat & Calls</li>
+                            </ul>
+                            <button class="w-full bg-slate-100 text-slate-700 font-bold py-2 rounded-xl text-xs">Current Active Plan</button>
+                        </div>
+
+                        <!-- Paid Growth Plan -->
+                        <div class="bg-white p-4 rounded-3xl border-2 border-trusty-500 space-y-2 relative shadow-md">
+                            <span class="absolute -top-2.5 right-4 bg-trusty-500 text-white text-[9px] font-extrabold px-2 py-0.5 rounded-full uppercase">Most Popular</span>
+                            <div class="flex justify-between items-center">
+                                <span class="font-extrabold text-sm text-slate-900">Growth Business Plan</span>
+                                <span class="text-xs font-extrabold text-trusty-600">₹999 / month</span>
+                            </div>
+                            <ul class="text-xs text-slate-700 space-y-1 font-medium">
+                                <li>✓ Up to 10 Active Job Postings</li>
+                                <li>✓ 2 Included Job Boosts per month</li>
+                                <li>✓ Verified Employer Badge (🟢 ✓)</li>
+                                <li>✓ AI Worker Recommendations</li>
+                            </ul>
+                            <button onclick="showToast('🎉 Growth Plan Activated! Welcome to premium hiring.')" class="w-full bg-trusty-500 hover:bg-trusty-600 text-white font-bold py-2.5 rounded-xl text-xs shadow transition">
+                                Upgrade to Growth Plan
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            modal.classList.remove('hidden');
+        }
+
+        function openBoostJobModal() {
+            openEmployerMonetizationModal();
+        }
+
+        function openFeaturedJobModal() {
+            openEmployerMonetizationModal();
+        }
+
+        // ADD PORTFOLIO MODAL LOGIC
+        function openAddPortfolioModal() {
+            const modal = document.getElementById('jobDetailModal');
+            const content = document.getElementById('jobDetailContent');
+
+            content.innerHTML = `
+                <div class="flex justify-between items-start border-b pb-3">
+                    <div>
+                        <span class="text-xs font-bold text-trusty-600 bg-trusty-50 px-2.5 py-0.5 rounded-full">Portfolio Builder</span>
+                        <h3 class="font-extrabold text-xl text-slate-800 mt-1">📸 Add Work Portfolio Photo</h3>
+                        <p class="text-xs text-slate-500">Showcase your completed local work to employers.</p>
+                    </div>
+                    <button onclick="closeJobDetails()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center hover:bg-slate-200">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <div class="space-y-4 pt-2">
+                    <div class="grid grid-cols-2 gap-3">
+                        <button onclick="simulatePhotoCapture('camera')" class="p-4 rounded-2xl border-2 border-dashed border-trusty-500 bg-trusty-50 hover:bg-trusty-100 text-center transition space-y-1">
+                            <i class="fa-solid fa-camera text-2xl text-trusty-500"></i>
+                            <span class="block text-xs font-bold text-slate-800">📷 Take Photo</span>
+                        </button>
+                        <button onclick="simulatePhotoCapture('gallery')" class="p-4 rounded-2xl border-2 border-dashed border-slate-300 bg-white hover:bg-slate-50 text-center transition space-y-1">
+                            <i class="fa-solid fa-images text-2xl text-slate-600"></i>
+                            <span class="block text-xs font-bold text-slate-800">🖼️ Choose Photo</span>
+                        </button>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Work Title (Optional)</label>
+                            <input type="text" id="portfolioTitleInput" placeholder="e.g. AC Repair & Gas Filling" class="w-full bg-slate-50 border border-slate-200 rounded-2xl p-3 text-sm text-slate-800 focus:outline-none focus:border-trusty-500">
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between items-center mb-1">
+                                <label class="text-xs font-bold text-slate-700">Description (Optional)</label>
+                                <button onclick="generateAIPortfolioDesc()" class="text-[11px] font-bold text-trusty-600 bg-trusty-50 px-2 py-0.5 rounded-lg flex items-center gap-1 hover:bg-trusty-100 transition">
+                                    <i class="fa-solid fa-microphone text-trusty-500"></i> 🤖 AI Voice Description
+                                </button>
+                            </div>
+                            <textarea id="portfolioDescInput" rows="2" placeholder="Briefly describe what work was done..." class="w-full bg-slate-50 border border-slate-200 rounded-2xl p-3 text-sm text-slate-800 focus:outline-none focus:border-trusty-500"></textarea>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Before/After Designation</label>
+                            <select id="portfolioTypeInput" class="w-full bg-slate-50 border border-slate-200 rounded-2xl p-3 text-sm font-medium text-slate-800 focus:outline-none focus:border-trusty-500">
+                                <option>Before / After Comparison</option>
+                                <option>Final Completed Work Only</option>
+                                <option>Equipment & Tools Used</option>
+                            </select>
+                        </div>
+
+                        <button onclick="savePortfolioItem()" class="w-full bg-trusty-500 hover:bg-trusty-600 text-white font-extrabold py-3.5 rounded-2xl shadow-md transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-check"></i> Save to Portfolio
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            modal.classList.remove('hidden');
+        }
+
+        function simulatePhotoCapture(source) {
+            showToast(source === 'camera' ? "📸 Camera opened! Photo captured successfully." : "🖼️ Photo selected from gallery.");
+            document.getElementById('portfolioTitleInput').value = "Inverter AC Servicing & Cleaning";
+            document.getElementById('portfolioDescInput').value = "Cleaned cooling coil and refilled gas for split AC unit in Hosur.";
+        }
+
+        function generateAIPortfolioDesc() {
+            showToast("🎙️ AI listening to voice note... Generated description!");
+            document.getElementById('portfolioDescInput').value = "Successfully repaired commercial water motor pump with 1-year warranty.";
+        }
+
+        function savePortfolioItem() {
+            const title = document.getElementById('portfolioTitleInput').value || "Completed Local Project";
+            const desc = document.getElementById('portfolioDescInput').value || "Quality service delivered successfully.";
+            const type = document.getElementById('portfolioTypeInput').value;
+
+            workerPortfolioItems.unshift({
+                id: Date.now(),
+                title: title,
+                description: desc,
+                type: type.includes('Comparison') ? 'Before/After' : 'Project',
+                date: 'Just now'
+            });
+
+            closeJobDetails();
+            showToast("✨ Work Portfolio Updated Successfully!");
+            switchTab('profile');
+        }
+
+        // EMPLOYER PROFILE UI MODAL WITH CONSISTENT GREEN TRUST SIGNALS
+        function openEmployerProfileModal() {
+            const modal = document.getElementById('jobDetailModal');
+            const content = document.getElementById('jobDetailContent');
+
+            content.innerHTML = `
+                <div class="flex justify-between items-start border-b pb-3">
+                    <div>
+                        <span class="text-local-600 text-xs font-bold flex items-center gap-1 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">🟢 ✓ Verified Employer</span>
+                        <h3 class="font-extrabold text-xl text-slate-800 mt-1">ABC School</h3>
+                        <p class="text-xs text-slate-500">Education & Teaching • Hosur</p>
+                    </div>
+                    <button onclick="closeJobDetails()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center hover:bg-slate-200">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <div class="space-y-4 max-h-[70vh] overflow-y-auto pr-1">
+                    <!-- Business Header Card -->
+                    <div class="bg-gradient-to-r from-slate-800 to-slate-900 rounded-3xl p-4 text-white flex items-center gap-4 shadow">
+                        <div class="w-16 h-16 rounded-2xl bg-white/20 flex items-center justify-center text-3xl font-extrabold text-white">
+                            🎓
+                        </div>
+                        <div>
+                            <h4 class="font-extrabold text-lg">ABC School</h4>
+                            <p class="text-xs text-slate-300"> Hosur, Tamil Nadu</p>
+                            <div class="flex items-center gap-1 mt-1 text-sunshine-500 text-xs font-bold">
+                                ⭐ 4.8 Rating (32 Reviews)
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- About Business -->
+                    <div class="bg-slate-50 p-3.5 rounded-2xl border space-y-1.5">
+                        <h5 class="text-xs font-extrabold text-slate-800 uppercase tracking-wider">About Business</h5>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Established in 2012, ABC School provides quality education for over 800 students in Hosur. We value dedicated teachers and reliable administrative support staff with transparent monthly salaries and respectful work culture.
+                        </p>
+                    </div>
+
+                    <!-- Active Jobs -->
+                    <div class="space-y-2">
+                        <h5 class="text-xs font-extrabold text-slate-800 uppercase tracking-wider">Active Jobs (1)</h5>
+                        <div onclick="closeJobDetails(); openJobDetails(1);" class="bg-white p-3 rounded-2xl border border-trusty-500/30 flex justify-between items-center cursor-pointer hover:border-trusty-500 transition">
+                            <div>
+                                <h6 class="font-extrabold text-xs text-slate-800">Maths Teacher</h6>
+                                <p class="text-[11px] text-local-600 font-bold">₹20,000–₹30,000 / month • Full-time</p>
+                            </div>
+                            <span class="bg-trusty-500 text-white text-[10px] font-bold px-2.5 py-1 rounded-xl">View</span>
+                        </div>
+                    </div>
+
+                    <!-- Previous Jobs -->
+                    <div class="space-y-2">
+                        <h5 class="text-xs font-extrabold text-slate-800 uppercase tracking-wider">Previous Jobs Posted</h5>
+                        <div class="bg-white p-3 rounded-2xl border space-y-1 text-xs text-slate-700">
+                            <div class="flex justify-between">
+                                <span class="font-bold">Science Teacher</span>
+                                <span class="text-slate-400 text-[10px]">Filled May 2026</span>
+                            </div>
+                            <p class="text-[11px] text-slate-500">Successfully hired 2 candidates with 100% on-time salary record.</p>
+                        </div>
+                    </div>
+
+                    <!-- Reviews -->
+                    <div class="space-y-2">
+                        <h5 class="text-xs font-extrabold text-slate-800 uppercase tracking-wider">Worker Reviews (32)</h5>
+                        <div class="space-y-2">
+                            <div class="bg-white p-3 rounded-2xl border space-y-1">
+                                <div class="flex justify-between items-center">
+                                    <span class="font-extrabold text-xs text-slate-800">P. Priya (Maths Tutor)</span>
+                                    <span class="text-amber-500 text-xs">⭐ 5.0</span>
+                                </div>
+                                <p class="text-[11px] text-slate-600">"Very supportive management and timely salary disbursement every month. Highly recommended!"</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            modal.classList.remove('hidden');
+        }
+    </script>
+
+    <script>
+        function openJobDetails(jobId) {
+            const job = jobsData.find(j => j.id === jobId);
+            if (!job) return;
+
+            const modal = document.getElementById('jobDetailModal');
+            const content = document.getElementById('jobDetailContent');
+
+            content.innerHTML = `
+                <div class="flex justify-between items-start border-b pb-3">
+                    <div>
+                        <span class="text-xs font-bold text-trusty-600 bg-trusty-50 px-2.5 py-0.5 rounded-full">${job.category}</span>
+                        <h3 class="font-extrabold text-xl text-slate-800 mt-1">${job.title}</h3>
+                        <p class="text-xs text-slate-500 font-medium">${job.company} <span class="text-local-600 font-bold ml-1">🟢 ✓ Verified Employer</span></p>
+                    </div>
+                    <button onclick="closeJobDetails()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center hover:bg-slate-200">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <!-- Free Application Notice -->
+                <div class="bg-emerald-50 border border-emerald-200 p-2.5 rounded-2xl text-xs text-emerald-900 flex items-center gap-2">
+                    <i class="fa-solid fa-circle-check text-emerald-600 text-sm"></i>
+                    <span><strong>100% Free Application:</strong> Apply instantly without any fees or charges.</span>
+                </div>
+
+                <div class="bg-slate-50 p-3.5 rounded-2xl space-y-2 text-xs">
+                    <div class="flex justify-between"><span class="text-slate-500">Salary Offered:</span> <span class="font-extrabold text-local-600 text-sm">💰 ${job.pay}</span></div>
+                    <div class="flex justify-between"><span class="text-slate-500">Work Type:</span> <span class="font-bold text-slate-800">🕐 ${job.timing}</span></div>
+                    <div class="flex justify-between"><span class="text-slate-500">Location:</span> <span class="font-bold text-slate-800">📍 ${job.location}</span></div>
+                </div>
+
+                <div class="space-y-1">
+                    <h4 class="text-xs font-bold text-slate-700">Job Description:</h4>
+                    <p class="text-sm text-slate-600 leading-relaxed bg-white p-3 rounded-2xl border">${job.description}</p>
+                </div>
+
+                <!-- AI Match Breakdown -->
+                <div class="bg-amber-50 border border-amber-200 p-3.5 rounded-2xl space-y-1.5 text-xs">
+                    <div class="font-black text-amber-900 flex items-center gap-1.5">
+                        <i class="fa-solid fa-robot text-sunshine-500"></i> AI Match Breakdown (${job.match})
+                    </div>
+                    <div class="grid grid-cols-2 gap-1 text-slate-700 font-medium">
+                        <div>${job.matchDetails.skills}</div>
+                        <div>${job.matchDetails.location}</div>
+                        <div>${job.matchDetails.experience}</div>
+                        <div>${job.matchDetails.salary}</div>
+                    </div>
+                </div>
+
+                <div class="bg-trusty-50 p-3.5 rounded-2xl border border-trusty-100 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <button onclick="playAudioJob(${job.id})" class="w-10 h-10 rounded-full bg-amber-500 text-white flex items-center justify-center text-base shadow">
+                            <i class="fa-solid fa-volume-high"></i>
+                        </button>
+                        <div>
+                            <h4 class="text-xs font-bold text-slate-800">Listen in Regional Language</h4>
+                            <p class="text-[11px] text-slate-500">Audio read-out for easy understanding</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-2 flex gap-3">
+                    <button onclick="openWorkerContact('${job.employer}', '${job.phone}')" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold py-3.5 rounded-2xl text-xs transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-phone text-local-500"></i> Call Employer
+                    </button>
+                    <button onclick="applyJobSuccess()" class="flex-1 bg-trusty-500 hover:bg-trusty-600 text-white font-bold py-3.5 rounded-2xl text-xs shadow-md transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-check"></i> [Apply Free Now]
+                    </button>
+                </div>
+            `;
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeJobDetails() {
+            document.getElementById('jobDetailModal').classList.add('hidden');
+        }
+
+        function applyJobSuccess() {
+            closeJobDetails();
+            showToast('🎉 Free Application Sent! Employer will call you shortly.');
+            switchTab('myjobs');
+        }
+
+        function playAudioJob(jobId) {
+            const job = jobsData.find(j => j.id === jobId);
+            if (!job) return;
+            showToast(`🔊 Playing Audio in ${currentLang.toUpperCase()}: "${job.audioText}"`);
+        }
+
+        function openWorkerContact(name, phone) {
+            showToast(`📞 Calling ${name} at ${phone}...`);
+        }
+
+        function openAIAssistant() {
+            document.getElementById('aiModal').classList.remove('hidden');
+        }
+
+        function closeAIAssistant() {
+            document.getElementById('aiModal').classList.add('hidden');
+        }
+
+        function sendQuickPrompt(text) {
+            document.getElementById('aiInput').value = text;
+            sendUserAIMessage();
+        }
+
+        function sendUserAIMessage() {
+            const input = document.getElementById('aiInput');
+            const stream = document.getElementById('aiChatStream');
+            if (!input.value.trim()) return;
+
+            const userText = input.value;
+            stream.innerHTML += `
+                <div class="bg-slate-100 p-3.5 rounded-2xl rounded-tr-sm text-sm text-slate-800 ml-6 text-right">
+                    ${userText}
+                </div>
+            `;
+            input.value = '';
+            stream.scrollTop = stream.scrollHeight;
+
+            setTimeout(() => {
+                let aiReply = "I found 3 matching jobs near Hosur for you. Applying is 100% free!";
+                if (userText.toLowerCase().includes('delivery') || userText.toLowerCase().includes('bakery')) {
+                    aiReply = "Found matching bakery and food jobs in Hosur with immediate hiring. Tap 'Apply Free' on any card!";
+                } else if (userText.toLowerCase().includes('ஆசிரியர்')) {
+                    aiReply = "ஓசூரில் ஆசிரியர் வேலைகள் கண்டுபிடிக்கப்பட்டுள்ளன. இலவசமாக விண்ணப்பிக்கலாம்!";
+                } else if (userText.toLowerCase().includes('bakery')) {
+                    aiReply = "Found Sri Krishna Bakery job in Hosur offering ₹22,000–₹30,000/month!";
+                }
+
+                stream.innerHTML += `
+                    <div class="bg-trusty-50 p-3.5 rounded-2xl rounded-tl-sm text-sm text-slate-700 border border-trusty-100 mr-6">
+                        🤖 ${aiReply}
+                    </div>
+                `;
+                stream.scrollTop = stream.scrollHeight;
+            }, 800);
+        }
+
+        let isRecording = false;
+        function toggleVoiceRecording() {
+            const micBtn = document.getElementById('giantMicBtn');
+            const hint = document.getElementById('voiceHintText');
+            const input = document.getElementById('aiInput');
+            isRecording = !isRecording;
+            if (isRecording) {
+                micBtn.classList.remove('bg-trusty-500');
+                micBtn.classList.add('bg-red-500', 'animate-pulse');
+                hint.innerText = "🔴 Listening... Speak now (Telugu, Tamil, Hindi, Kannada, English)";
+                showToast("🎤 Listening... Speak clearly in your language.");
+            } else {
+                micBtn.classList.remove('bg-red-500', 'animate-pulse');
+                micBtn.classList.add('bg-trusty-500');
+                hint.innerText = "Processing voice command...";
+                input.value = "Naaku Hosur lo bakery master job kavali";
+                sendUserAIMessage();
+                setTimeout(() => {
+                    hint.innerText = "✨ Found matching Bakery job in Hosur!";
+                    closeAIAssistant();
+                    showToast("✨ AI Voice Search: Found Sri Krishna Bakery job!");
+                }, 1200);
+            }
+        }
+
+        function openHelpModal() {
+            document.getElementById('helpModal').classList.remove('hidden');
+        }
+
+        function closeHelpModal() {
+            document.getElementById('helpModal').classList.add('hidden');
+        }
+
+        function openChatRoom(name) {
+            showToast(`💬 Opening secure chat with ${name}...`);
+        }
+
+        function showToast(message) {
+            const existingToast = document.getElementById('toastNotification');
+            if (existingToast) existingToast.remove();
+
+            const toast = document.createElement('div');
+            toast.id = 'toastNotification';
+            toast.className = 'absolute top-12 left-1/2 transform -translate-x-1/2 bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-2xl z-50 transition-all animate-bounce';
+            toast.innerText = message;
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 400);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
